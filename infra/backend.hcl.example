@@ -1,0 +1,5 @@
+bucket       = "togglemaster-tfstate-<ACCOUNT_ID>"   # saída "state_bucket_name" do bootstrap
+key          = "infra/terraform.tfstate"             # caminho do arquivo de state dentro do bucket
+region       = "us-east-1"
+encrypt      = true                                  # criptografa o state no S3
+use_lockfile = true                                  # lock nativo no S3: impede dois "apply" simultâneos
