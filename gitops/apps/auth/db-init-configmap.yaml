@@ -1,0 +1,20 @@
+# Conteúdo do auth-service/db/init.sql guardado num ConfigMap.
+# Na Fase 2 ele era criado com "kubectl create configmap --from-file".
+# Aqui ele virou um arquivo YAML para poder ficar no Git (necessário no GitOps).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-db-init
+  namespace: auth
+data:
+  init.sql: |
+    CREATE TABLE IF NOT EXISTS api_keys (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(100) NOT NULL,
+
+        -- key_hash armazena o hash SHA-256 da chave, que tem 64 caracteres hexadecimais
+        key_hash VARCHAR(64) NOT NULL UNIQUE,
+
+        is_active BOOLEAN DEFAULT true,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    );

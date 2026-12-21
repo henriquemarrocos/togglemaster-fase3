@@ -1,0 +1,53 @@
+# Deployment: mantém o auth-service rodando com a imagem do ECR.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  namespace: auth
+  labels:
+    app: auth-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532            # usuário "nonroot" da imagem distroless (Go)
+      containers:
+        - name: auth-service
+          # Conta NOVA (351170031621). Na Fase 3, o pipeline vai trocar esta tag.
+          image: 351170031621.dkr.ecr.us-east-1.amazonaws.com/auth-service:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8001
+          envFrom:                  # injeta as variáveis como se fosse um .env
+            - configMapRef:
+                name: auth-config   # PORT
+            - secretRef:
+                name: auth-secret   # DATABASE_URL e MASTER_KEY
+          resources:
+            requests:               # o que o pod reserva no nó
+              cpu: 100m
+              memory: 128Mi
+            limits:                 # teto de consumo
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:           # só recebe tráfego quando /health responder
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:            # reinicia o container se parar de responder
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3

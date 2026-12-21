@@ -1,0 +1,14 @@
+# Service (ClusterIP): nome e IP fixos para os pods do auth-service.
+# Outros serviços o encontram em http://auth-service.auth.svc.cluster.local:8001
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+  namespace: auth
+spec:
+  type: ClusterIP
+  selector:
+    app: auth-service      # precisa bater com os labels do Deployment
+  ports:
+    - port: 8001           # porta do Service
+      targetPort: 8001     # porta do container

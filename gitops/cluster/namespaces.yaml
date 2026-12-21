@@ -1,0 +1,26 @@
+# Namespaces: um "separador lógico" por microsserviço.
+# Precisam existir ANTES de qualquer outro recurso (Secret, Deployment...) do serviço.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: auth
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: flag
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: targeting
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: evaluation
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: analytics

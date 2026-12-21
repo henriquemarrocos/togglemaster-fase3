@@ -1,0 +1,37 @@
+# --- Terraform ---
+# Diretório de plugins/módulos baixados pelo "terraform init"
+**/.terraform/*
+
+# State local (o do projeto principal fica no S3; o do bootstrap fica só na sua máquina)
+*.tfstate
+*.tfstate.*
+
+# Planos salvos podem conter valores sensíveis
+*.tfplan
+tfplan
+
+# Arquivos de variáveis e backend com dados da sua conta
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+backend.hcl
+
+# Logs de crash do Terraform
+crash.log
+crash.*.log
+
+# Overrides locais
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI config
+.terraformrc
+terraform.rc
+
+# --- Diversos ---
+.DS_Store
+.idea/
+.vscode/
+.helm/

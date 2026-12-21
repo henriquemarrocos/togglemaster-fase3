@@ -1,0 +1,29 @@
+# Job: um pod que roda UMA vez e termina.
+# Cria a tabela api_keys no RDS. O RDS é privado, por isso o psql roda
+# de dentro do cluster. Usa o mesmo DATABASE_URL do app (Secret do ESO),
+# então não há senha neste arquivo.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: auth-db-init
+  namespace: auth
+spec:
+  backoffLimit: 3                 # tenta até 3 vezes se o banco ainda não aceitar conexão
+  ttlSecondsAfterFinished: 3600   # o Job some sozinho 1h depois de terminar
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: psql
+          image: postgres:16-alpine
+          command: ["sh", "-c", "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f /sql/init.sql"]
+          envFrom:
+            - secretRef:
+                name: auth-secret       # criado pelo ExternalSecret
+          volumeMounts:
+            - name: sql
+              mountPath: /sql
+      volumes:
+        - name: sql
+          configMap:
+            name: auth-db-init          # db-init-configmap.yaml

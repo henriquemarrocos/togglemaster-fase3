@@ -1,0 +1,10 @@
+# ConfigMap: configurações NÃO sigilosas do auth-service.
+# As sigilosas (DATABASE_URL e MASTER_KEY) vêm do Secret "auth-secret",
+# criado pelo External Secrets a partir do Secrets Manager.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-config
+  namespace: auth
+data:
+  PORT: "8001"

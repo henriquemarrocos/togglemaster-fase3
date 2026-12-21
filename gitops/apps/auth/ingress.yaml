@@ -1,0 +1,25 @@
+# Ingress: rota pública /auth no Load Balancer do Nginx.
+# O app não conhece o prefixo /auth, então ele é removido (rewrite):
+#   /auth/health     -> /health
+#   /auth/validate   -> /validate
+#   /auth/admin/keys -> /admin/keys
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: auth-ingress
+  namespace: auth
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /auth(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: auth-service
+                port:
+                  number: 8001

@@ -1,0 +1,35 @@
+# =============================================================================
+# Exemplo de valores. Copie para terraform.tfvars e ajuste:
+#   cp terraform.tfvars.example terraform.tfvars
+# O terraform.tfvars é carregado automaticamente em plan/apply.
+# NÃO coloque senhas ou chaves de acesso aqui.
+# =============================================================================
+
+aws_region   = "us-east-1"
+project_name = "togglemaster"
+environment  = "dev"
+
+# --- AWS Academy ---
+# Descomente apenas se o data source da LabRole falhar por permissão:
+# lab_role_arn = "arn:aws:iam::123456789012:role/LabRole"
+
+# --- Rede ---
+# false = mais barato (nós em subnet pública, protegidos por Security Group)
+# true  = mais seguro (nós em subnet privada + NAT Gateway, ~US$ 32/mês a mais)
+enable_nat_gateway = false
+
+# --- EKS ---
+kubernetes_version  = "1.35"
+node_instance_types = ["t3.medium"]
+node_capacity_type  = "ON_DEMAND"
+node_min_size       = 1
+node_desired_size   = 2
+node_max_size       = 4
+
+# --- DynamoDB: confira no código do analytics-service ---
+dynamodb_table_name    = "ToggleMasterAnalytics"
+dynamodb_hash_key      = "event_id"
+dynamodb_hash_key_type = "S"
+
+# --- SQS ---
+sqs_queue_name = "togglemaster-evaluation-events"
