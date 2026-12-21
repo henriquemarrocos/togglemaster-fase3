@@ -127,8 +127,6 @@ passos 1 e 4.
 > ⚠️ Se a conta do Academy for **resetada**, o bucket some junto. Nesse caso, repita
 > também o passo 2.
 
-## ############################################################################################### ##
-
 ## GitOps (ArgoCD)
 
 O deploy das aplicações **não** é feito pelo CI. O pipeline apenas atualiza a tag da
