@@ -1,0 +1,58 @@
+# Pipeline de CI do auth-service (Go)
+name: auth-service CI
+
+# QUANDO roda: a cada push e pull request na main (exigência do PDF),
+# mas só se algo do auth-service (ou este arquivo) mudou.
+# Sem o "paths", qualquer mudança no repositório (ex.: no gitops/)
+# dispararia os 5 pipelines.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/auth-service/**"
+      - ".github/workflows/auth-service.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "services/auth-service/**"
+      - ".github/workflows/auth-service.yml"
+
+# Permissão mínima: este estágio só precisa LER o código
+permissions:
+  contents: read
+
+jobs:
+  # ---------------- Estágio 1: Build & Unit Test ----------------
+  build-test:
+    name: Build & Unit Test
+    runs-on: ubuntu-latest           # máquina Linux temporária do GitHub
+
+    defaults:
+      run:
+        working-directory: services/auth-service   # todos os "run" rodam nesta pasta
+
+    steps:
+      # 1. Baixa o código do repositório para a máquina temporária
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2. Instala o Go na versão do go.mod e guarda as dependências em cache
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: services/auth-service/go.mod
+          cache-dependency-path: services/auth-service/go.sum
+
+      # 3. Baixa as dependências e confere se batem com o go.sum
+      - name: Download e verificação das dependências
+        run: |
+          go mod download
+          go mod verify
+
+      # 4. Compila: se o código tiver erro, o pipeline para aqui
+      - name: Build
+        run: go build -v ./...
+
+      # 5. Roda os testes unitários (arquivos *_test.go)
+      - name: Unit tests
+        run: go test -v ./...
