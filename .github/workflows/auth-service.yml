@@ -78,3 +78,57 @@ jobs:
         with:
           version: v2.5.0
           working-directory: services/auth-service
+
+  # ---------------- Estágio 3: Security Scan (SAST + SCA) ----------------
+  security:
+    name: Security Scan (SAST + SCA)
+    runs-on: ubuntu-slim
+    needs: lint                      # só roda se o lint passar
+    defaults:
+      run:
+        working-directory: services/auth-service
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: services/auth-service/go.mod
+          cache-dependency-path: services/auth-service/go.sum
+
+      # ---------- SAST: vulnerabilidades no CÓDIGO-FONTE (gosec) ----------
+      - name: Instalar gosec
+        run: go install github.com/securego/gosec/v2/cmd/gosec@v2.31.0
+
+      # Relatório completo (todas as severidades), só para leitura: não bloqueia
+      - name: SAST - relatório completo (informativo)
+        run: gosec -no-fail ./...
+
+      # REGRA DE BLOQUEIO: falha se houver achado de severidade HIGH
+      # (a mais alta do gosec, que não tem o nível "CRITICAL")
+      - name: SAST - bloqueio (severidade HIGH)
+        run: gosec -severity high -confidence medium ./...
+
+      # ---------- SCA: vulnerabilidades nas DEPENDÊNCIAS (Trivy fs) ----------
+      # Action fixada pelo hash do commit (v0.36.0), e não pela tag:
+      # em março/2026 as tags desta action foram adulteradas num ataque.
+      - name: SCA - relatório HIGH e CRITICAL (informativo)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: services/auth-service
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: "0"             # 0 = só mostra, não falha
+
+      # REGRA DE BLOQUEIO: falha se houver vulnerabilidade CRITICAL com correção disponível
+      - name: SCA - bloqueio (severidade CRITICAL)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: services/auth-service
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true       # ignora as que ainda não têm versão corrigida
+          exit-code: "1"             # 1 = falha o pipeline
