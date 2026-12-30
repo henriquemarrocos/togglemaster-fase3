@@ -1,0 +1,11 @@
+# Configuração do golangci-lint (formato da versão 2)
+version: "2"
+
+linters:
+  #  "standard"   = conjunto padrão recomendado:
+  #   errcheck    -> erros retornados e ignorados
+  #   govet       -> construções suspeitas (o "go vet")
+  #   ineffassign -> atribuições que nunca são usadas
+  #   staticcheck -> bugs e más práticas em geral
+  #   unused      -> código, variáveis e funções não usados
+  default: standard

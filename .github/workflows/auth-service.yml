@@ -25,7 +25,7 @@ jobs:
   # ---------------- Estágio 1: Build & Unit Test ----------------
   build-test:
     name: Build & Unit Test
-    runs-on: ubuntu-latest           # máquina Linux temporária do GitHub
+    runs-on: ubuntu-slim           # máquina Linux temporária do GitHub
 
     defaults:
       run:
@@ -56,3 +56,25 @@ jobs:
       # 5. Roda os testes unitários (arquivos *_test.go)
       - name: Unit tests
         run: go test -v ./...
+
+  # ---------------- Estágio 2: Linter / Static Analysis ----------------
+  lint:
+    name: Lint (golangci-lint)
+    runs-on: ubuntu-slim
+    needs: build-test                # só roda se o estágio 1 passar
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: services/auth-service/go.mod
+          cache-dependency-path: services/auth-service/go.sum
+
+      # Action oficial: instala o golangci-lint e roda com o .golangci.yml da pasta
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.5.0
+          working-directory: services/auth-service

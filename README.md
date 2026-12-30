@@ -11,32 +11,32 @@ Monorepo da Fase 3 do ToggleMaster:
 
 ```
 togglemaster-fase3/
-├── bootstrap/                # Executado UMA vez: cria o bucket S3 do state remoto
+├── bootstrap/                   # Executado UMA vez: cria o bucket S3 do state remoto
 │   ├── main.tf
 │   ├── variables.tf
 │   └── outputs.tf
-├── infra/                    # Projeto principal
-│   ├── versions.tf           # Versões + backend S3 (configuração parcial)
-│   ├── backend.hcl.example   # Valores do backend (copiar para backend.hcl)
-│   ├── providers.tf          # Providers AWS e Helm + default_tags
-│   ├── variables.tf          # Variáveis com defaults para o Academy
+├── infra/                       # Projeto principal
+│   ├── versions.tf              # Versões + backend S3 (configuração parcial)
+│   ├── backend.hcl.example      # Valores do backend (copiar para backend.hcl)
+│   ├── providers.tf             # Providers AWS e Helm + default_tags
+│   ├── variables.tf             # Variáveis com defaults para o Academy
 │   ├── terraform.tfvars.example
-│   ├── main.tf               # Chamada dos módulos + data source da LabRole
-│   ├── addons.tf             # Helm: ingress-nginx, metrics-server e ArgoCD
-│   ├── outputs.tf            # Endpoints, URLs e credenciais (sensíveis)
+│   ├── main.tf                  # Chamada dos módulos + data source da LabRole
+│   ├── addons.tf                # Helm: ingress-nginx, metrics-server e ArgoCD
+│   ├── outputs.tf               # Endpoints, URLs e credenciais (sensíveis)
 │   └── modules/
-│       ├── networking/       # VPC, subnets públicas/privadas, IGW, RTs, NAT opcional
-│       ├── eks/              # aws_eks_cluster + aws_eks_node_group + add-ons
-│       ├── rds/              # PostgreSQL (reutilizado 3x via for_each)
-│       ├── elasticache/      # Redis
-│       ├── dynamodb/         # ToggleMasterAnalytics
-│       ├── sqs/              # Fila Standard + DLQ
-│       └── ecr/              # 5 repositórios (for_each)
-└── gitops/                   # Manifestos monitorados pelo ArgoCD
+│       ├── networking/          # VPC, subnets públicas/privadas, IGW, RTs, NAT opcional
+│       ├── eks/                 # aws_eks_cluster + aws_eks_node_group + add-ons
+│       ├── rds/                 # PostgreSQL (reutilizado 3x via for_each)
+│       ├── elasticache/         # Redis
+│       ├── dynamodb/            # ToggleMasterAnalytics
+│       ├── sqs/                 # Fila Standard + DLQ
+│       └── ecr/                 # 5 repositórios (for_each)
+└── gitops/                      # Manifestos monitorados pelo ArgoCD
     ├── cluster/
-    │   └── namespaces.yaml   # Namespaces (aplicados antes dos apps)
+    │   └── namespaces.yaml      # Namespaces (aplicados antes dos apps)
     └── apps/
-        └── auth/             # Deployment, Service, ConfigMap, Ingress, Job de init do banco
+        └── auth/                # Deployment, Service, ConfigMap, Ingress, Job de init do banco
 ```
 
 ## O que é criado
@@ -124,7 +124,7 @@ terraform destroy
 O bucket do state (bootstrap) continua existindo, então no próximo Lab basta repetir os
 passos 1 e 4.
 
-> ⚠️ Se a conta do Academy for **resetada**, o bucket some junto. Nesse caso, repita
+> ⚠️ Se a conta do Academy for **resetada**, o bucket some junto. Nesse caso, repitir
 > também o passo 2.
 
 ## GitOps (ArgoCD)
