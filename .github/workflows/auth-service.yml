@@ -132,3 +132,72 @@ jobs:
           severity: CRITICAL
           ignore-unfixed: true       # ignora as que ainda não têm versão corrigida
           exit-code: "1"             # 1 = falha o pipeline
+
+  # ---------------- Estágio 4: Docker Build & Push ----------------
+  docker:
+    name: Docker Build, Scan & Push
+    runs-on: ubuntu-latest           # precisa de Docker: NÃO funciona no ubuntu-slim
+    needs: security                  # só roda se o security scan passar
+    env:
+      AWS_REGION: us-east-1
+      ECR_REPOSITORY: auth-service
+    outputs:
+      image_tag: ${{ steps.meta.outputs.tag }}   # usado depois no passo do GitOps
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Tag no formato pedido pelo PDF: v1.0.0-<7 primeiros caracteres do commit>
+      - name: Definir a tag da imagem
+        id: meta
+        run: echo "tag=v1.0.0-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      # 1. Constrói a imagem a partir do Dockerfile do serviço
+      - name: Docker build
+        run: docker build -t auth-service:${{ steps.meta.outputs.tag }} services/auth-service
+
+      # 2. Container Scan: procura vulnerabilidades DENTRO da imagem
+      - name: Container scan - relatório HIGH e CRITICAL (informativo)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: auth-service:${{ steps.meta.outputs.tag }}
+          severity: HIGH,CRITICAL
+          exit-code: "0"
+
+      - name: Container scan - bloqueio (severidade CRITICAL)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: auth-service:${{ steps.meta.outputs.tag }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      # Daqui para baixo, SÓ no push na main. Num pull request a imagem é
+      # construída e escaneada, mas não é publicada no ECR.
+
+      # 3. Credenciais da AWS (as do Learner Lab, guardadas nos Secrets do GitHub)
+      - name: Configurar credenciais da AWS
+        if: github.event_name == 'push'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # 4. Login no ECR (equivale ao "aws ecr get-login-password | docker login")
+      - name: Login no Amazon ECR
+        if: github.event_name == 'push'
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # 5. Etiqueta com o endereço do ECR e envia
+      - name: Docker push
+        if: github.event_name == 'push'
+        run: |
+          IMAGE="${{ steps.ecr.outputs.registry }}/${ECR_REPOSITORY}:${{ steps.meta.outputs.tag }}"
+          docker tag auth-service:${{ steps.meta.outputs.tag }} "$IMAGE"
+          docker push "$IMAGE"
+          echo "Imagem publicada: \`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
