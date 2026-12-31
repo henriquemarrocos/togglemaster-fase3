@@ -22,7 +22,7 @@ spec:
       containers:
         - name: auth-service
           # Conta NOVA (351170031621). Na Fase 3, o pipeline vai trocar esta tag.
-          image: 351170031621.dkr.ecr.us-east-1.amazonaws.com/auth-service:v1
+          image: 351170031621.dkr.ecr.us-east-1.amazonaws.com/auth-service:v1.0.0-666f259
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8001
