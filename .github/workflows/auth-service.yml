@@ -76,7 +76,7 @@ jobs:
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v10
         with:
-          version: v2.5.0
+          version: v2.16.0
           working-directory: services/auth-service
 
   # ---------------- Estágio 3: Security Scan (SAST + SCA) ----------------
