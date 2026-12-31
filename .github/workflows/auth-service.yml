@@ -34,11 +34,11 @@ jobs:
     steps:
       # 1. Baixa o código do repositório para a máquina temporária
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # 2. Instala o Go na versão do go.mod e guarda as dependências em cache
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: services/auth-service/go.mod
           cache-dependency-path: services/auth-service/go.sum
@@ -64,17 +64,17 @@ jobs:
     needs: build-test                # só roda se o estágio 1 passar
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: services/auth-service/go.mod
           cache-dependency-path: services/auth-service/go.sum
 
       # Action oficial: instala o golangci-lint e roda com o .golangci.yml da pasta
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@v8
+        uses: golangci/golangci-lint-action@v10
         with:
           version: v2.5.0
           working-directory: services/auth-service
@@ -89,10 +89,10 @@ jobs:
         working-directory: services/auth-service
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: services/auth-service/go.mod
           cache-dependency-path: services/auth-service/go.sum
@@ -145,7 +145,7 @@ jobs:
       image_tag: ${{ steps.meta.outputs.tag }}   # usado depois no passo do GitOps
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Tag no formato pedido pelo PDF: v1.0.0-<7 primeiros caracteres do commit>
       - name: Definir a tag da imagem
@@ -180,7 +180,7 @@ jobs:
       # 3. Credenciais da AWS (as do Learner Lab, guardadas nos Secrets do GitHub)
       - name: Configurar credenciais da AWS
         if: github.event_name == 'push'
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
